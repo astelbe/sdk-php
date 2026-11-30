@@ -29,7 +29,8 @@ class Partner extends APIModel
   public function login(array $params = [])
   {
     $query = $this->newQuery();
-    $query->addGETParams($params);
+    // POST: credentials must never appear in a URL (API Gateway, ALB and Apache access logs)
+    $query->addPOSTParams($params);
     $query->setUrl('v2_00/partner/login');
     $response = $query->exec();
     //debug($response->getResultData()[0]);
