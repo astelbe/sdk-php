@@ -48,6 +48,22 @@ class EncryptData {
   }
 
   /**
+   * #4263 Signature of an API request, sent in the `x-astel-signature` header (APIQuery): proves the call comes from
+   * an Astel server (holder of the shared secret, SSM aim.signing_key), e.g. the partner portal, so that the backend
+   * doesn't apply the partner API restrictions to it. Bound to the API token and to the time (valid a few minutes).
+   * Format: '<unix timestamp>.<hex hmac-sha256(token|timestamp)>' (verified by backend Lib/ApiRequestSignature.php).
+   *
+   * @return string|null null without secret or token
+   */
+  public static function signApiRequest($token, $secret, $time = null) {
+    if (empty($secret) || empty($token)) {
+      return null;
+    }
+    $time = $time === null ? time() : (int)$time;
+    return $time . '.' . hash_hmac('sha256', $token . '|' . $time, hash_hmac('sha256', 'api-request-v1', $secret, true));
+  }
+
+  /**
    * Signs a trusted context. Returns ['ctx' => base64url(json), 'sig' => hex hmac-sha256].
    * issued_at is added automatically.
    */
