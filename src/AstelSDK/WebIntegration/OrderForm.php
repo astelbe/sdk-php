@@ -174,29 +174,11 @@ class OrderForm extends AbstractWebIntegration {
    * The backend ignores unsigned / invalid / expired / other partner contexts.
    */
   private function addTrustedContext(&$params, array $extra = []) {
-    $secret = $this->context->getSigningKey();
-    if (empty($secret)) {
-      return;
+    $signed = $this->getSignedTrustedContext($extra);
+    if (!empty($signed)) {
+      $params['data']['ctx'] = $signed['ctx'];
+      $params['data']['sig'] = $signed['sig'];
     }
-    $trusted = [];
-    if (!empty($this->context->getPartnerUserId())) {
-      $trusted['partner_user_id'] = $this->context->getPartnerUserId();
-    }
-    if (!empty($this->context->getPartnerUsername())) {
-      $trusted['username'] = $this->context->getPartnerUsername();
-    }
-    foreach (['pos', 'prefill'] as $key) {
-      if (!empty($extra[$key])) {
-        $trusted[$key] = $extra[$key];
-      }
-    }
-    if (empty($trusted)) {
-      return;
-    }
-    $trusted['partner_id'] = $this->context->getPartnerId();
-    $signed = EncryptData::signContext($trusted, $secret);
-    $params['data']['ctx'] = $signed['ctx'];
-    $params['data']['sig'] = $signed['sig'];
   }
 
   public function getBodyLoadHtml() {

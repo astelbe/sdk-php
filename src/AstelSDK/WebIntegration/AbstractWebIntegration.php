@@ -5,11 +5,46 @@ namespace AstelSDK\WebIntegration;
 use AstelSDK\AstelContext;
 use AstelSDK\EmulatedSession;
 use AstelSDK\Utils\Singleton;
+use AstelSDK\Utils\EncryptData;
 
 abstract class AbstractWebIntegration extends Singleton {
 
 	public function __construct() {
 		$this->context = AstelContext::getInstance();
+	}
+
+	/**
+	 * Trusted context (partner_user_id, username, pos, prefill), produced server side and signed (HMAC-SHA256)
+	 * with the secret shared with the backend (AstelContext::setSigningKey()). It is issued for the partner of the
+	 * context (AstelContext::setPartnerId()), which the backend then accepts as partner override.
+	 * Returns [] when there is no signing key or nothing trusted to send, else ['ctx' => ..., 'sig' => ...].
+	 *
+	 * @param array $extra trusted values chosen server side (pos, prefill)
+	 * @return array
+	 */
+	protected function getSignedTrustedContext(array $extra = []) {
+		$secret = $this->context->getSigningKey();
+		if (empty($secret)) {
+			return [];
+		}
+		$trusted = [];
+		if (!empty($this->context->getPartnerUserId())) {
+			$trusted['partner_user_id'] = $this->context->getPartnerUserId();
+		}
+		if (!empty($this->context->getPartnerUsername())) {
+			$trusted['username'] = $this->context->getPartnerUsername();
+		}
+		foreach (['pos', 'prefill'] as $key) {
+			if (!empty($extra[$key])) {
+				$trusted[$key] = $extra[$key];
+			}
+		}
+		if (empty($trusted)) {
+			return [];
+		}
+		$trusted['partner_id'] = $this->context->getPartnerId();
+
+		return EncryptData::signContext($trusted, $secret);
 	}
 
 	public function txtToDisplayNoCookieTechnicalIssue() {
