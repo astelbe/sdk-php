@@ -90,6 +90,8 @@ class HardwareShop extends AbstractWebIntegration {
     if (empty($encryptionKey)) {
       $encryptionKey = $this->context->getEncryptionKey();
     }
+    // partner portal: signed partner context (see AbstractWebIntegration::getSignedTrustedContext())
+    $params = array_merge($params, $this->getSignedTrustedContext());
     $getParamsStr = json_encode($params);
     $encryptedGetParams = EncryptData::encrypt($getParamsStr, $encryptionKey);
 
@@ -137,6 +139,8 @@ class HardwareShop extends AbstractWebIntegration {
     if (empty($encryptionKey)) {
       $encryptionKey = $this->context->getEncryptionKey();
     }
+    // partner portal: signed partner context (see AbstractWebIntegration::getSignedTrustedContext())
+    $params = array_merge($params, $this->getSignedTrustedContext());
     $getParamsStr = json_encode($params);
     $encryptedGetParams = EncryptData::encrypt($getParamsStr, $encryptionKey);
 
