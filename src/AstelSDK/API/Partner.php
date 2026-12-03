@@ -15,7 +15,7 @@ class Partner extends APIModel
       '_embed' => 'last_ordered_products,call_center_open',
     ];
     $params = Hash::merge($default_params, $params);
-    if ($params['nocache']) {
+    if (!empty($params['nocache'])) {
       $this->disableCache = true;
     }
     $query = $this->newQuery();
