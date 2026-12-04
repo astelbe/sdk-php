@@ -11,6 +11,9 @@ class ProductCompare extends SDKModel {
 	const ORDER_QUALITY_PRICE = 'qualityprice';
 	const ORDER_DELAY = 'delay';
 	
+	// Max products per API request (v2_00/product paginate max_limit)
+	const PRODUCTS_PER_REQUEST = 50;
+	
 	protected $associated_instance_name = '\AstelSDK\API\ProductCompare';
 	
 	public function similarProductsSetParams(array $product) {
@@ -63,19 +66,43 @@ class ProductCompare extends SDKModel {
 	 */
 	public function resultsExtractOnly1ProductResult(array $results, $paramFindProduct = []) {
 		$Product = Product::getInstance();
+		unset($paramFindProduct['tag_ids']); // tag_ids causes no results...
+
+		// Product id of each result made of a single product, in the results order
+		$productIDs = [];
+		foreach ($results as $result) {
+			if ($result['number_products'] == 1) {
+				$productIDs[] = array_keys($result['product_ids'])[0];
+			}
+		}
+		if (empty($productIDs)) {
+			return [];
+		}
+
+		// One request per chunk of ids instead of 2 requests per product (#4370: ~80 sequential API calls for a city page)
+		$products = [];
+		foreach (array_chunk(array_values(array_unique($productIDs)), self::PRODUCTS_PER_REQUEST) as $chunkIDs) {
+			$params = $paramFindProduct;
+			$params['id'] = $chunkIDs;
+			$params['count'] = count($chunkIDs);
+			$found = $Product->find('all', $params);
+			if (!empty($found)) {
+				foreach ($found as $product) {
+					$products[$product['id']] = $product;
+				}
+			}
+		}
+
 		$extracted = [];
 		foreach ($results as $result) {
 			if ($result['number_products'] == 1) {
 				$product_id = array_keys($result['product_ids'])[0];
-				$thisProduct = [];
-				$paramFindProduct = Hash::merge($paramFindProduct, ['id' => $product_id]);
-				unset($paramFindProduct['tag_ids']); // tag_ids causes no results...		
-				$get_product = $Product->find('all', $paramFindProduct);
 				// Some product may be escape because of the restricted brand per partner
-				if(!empty($get_product)){
-					$thisProduct['product'] = $Product->find('first', $paramFindProduct);
-					$thisProduct['result'] = $result;
-					$extracted[] = $thisProduct;
+				if (isset($products[$product_id])) {
+					$extracted[] = [
+						'product' => $products[$product_id],
+						'result' => $result,
+					];
 				}
 			}
 		}
