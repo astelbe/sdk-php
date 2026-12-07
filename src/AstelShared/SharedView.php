@@ -208,16 +208,15 @@ class SharedView extends Singleton {
       $details['included_data_volume'] = $this->translatePlayDescription('play_description.mobile.included_data_volume', $product);
       $details['included_sms'] = $this->translatePlayDescription('play_description.mobile.included_sms', $product);
       $details['included_minutes_calls'] = $this->translatePlayDescription('play_description.mobile.included_minutes_calls', $product);
+      // #4310 refreshed card: data + calls on the line, SMS moved to the details
+      $description = Hash::get($product, 'play_description.mobile.price_description.' . $this->language);
       return [
         'details'     => '<span class="fs100 fw700 text-darkblue pr-1">' . Translate::get('gsm') . '</span>' . implode(', ', $details),
+        'details_short' => '<span class="fs100 fw700 text-darkblue pr-1">' . Translate::get('gsm') . '</span>' . implode(' · ', array_filter([$details['included_data_volume'], $details['included_minutes_calls']])),
+        'description_short' => self::joinDescription([$details['included_sms'], $description]),
         'details_clean' => Translate::get('gsm') . ': ' . strip_tags(implode(', ', $details)),
-        'description' => Hash::get($product, 'play_description.mobile.price_description.' . $this->language),
-        'label'       =>
-        '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="30" viewBox="0 0 20 30" fill="none">
-							<rect x="1.70435" y="1.37024" width="16.5926" height="27.2593" rx="1.77778" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#1F438C"/>
-							<path d="M7.03784 4.33313H12.9638" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#1F438C"/>
-							<circle cx="10.0007" cy="23.2962" r="1.77778" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#1F438C"/>
-						</svg>',
+        'description' => $description,
+        'label'       => self::getPlayIconLight('mobile', 26),
         'count'       => $product['count'],
       ];
     } else {
@@ -241,14 +240,15 @@ class SharedView extends Singleton {
       $extra_data_string = implode(', ', $extra_data);
       $original_description = Hash::get($product, 'play_description.internet.price_description.' . $this->language);
       $description_with_extra = $extra_data_string . '<br> ' . $original_description;
+      // #4310 refreshed card: download + upload + volume on the line, modem moved to the details
+      $short = [$data['bandwidth_download'], $data['bandwidth_upload'], self::translatePlayDescription('play_description.internet.bandwidth_volume', $product)];
       return [
         'details'     => '<span class="fs100 fw700 text-darkblue pr-1">' . Translate::get('internet') . '</span>' . implode(', ', $data),
+        'details_short' => '<span class="fs100 fw700 text-darkblue pr-1">' . Translate::get('internet') . '</span>' . implode(' · ', array_filter($short)),
+        'description_short' => self::joinDescription([$extra_data_string, $original_description]),
         'details_clean' => Translate::get('internet') . ': ' . strip_tags(implode(', ', $data)),
         'description' => $description_with_extra,
-        'label'       =>
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512" width="26" height="26" fill="#1F438C">
-						<path d="M128 32C92.7 32 64 60.7 64 96V352h64V96H512V352h64V96c0-35.3-28.7-64-64-64H128zM19.2 384C8.6 384 0 392.6 0 403.2C0 445.6 34.4 480 76.8 480H563.2c42.4 0 76.8-34.4 76.8-76.8c0-10.6-8.6-19.2-19.2-19.2H19.2z"/>
-					</svg>',
+        'label'       => self::getPlayIconLight('internet', 26),
       ];
     } else {
       return false;
@@ -260,12 +260,11 @@ class SharedView extends Singleton {
     if ($Product->isType($product, 'F')) {
       return [
         'details'     => '<span class="fs100 fw700 text-darkblue pr-1">' . Translate::get('fix') . '</span> ' . self::translatePlayDescription('play_description.fix.included_minutes_calls', $product),
+        'details_short' => '<span class="fs100 fw700 text-darkblue pr-1">' . Translate::get('fix') . '</span> ' . self::translatePlayDescription('play_description.fix.included_minutes_calls', $product),
+        'description_short' => Hash::get($product, 'play_description.fix.price_description.' . $this->language),
         'details_clean' => Translate::get('fix') . ': ' . strip_tags(implode(', ', self::translatePlayDescription('play_description.fix.included_minutes_calls', $product))),
         'description' => Hash::get($product, 'play_description.fix.price_description.' . $this->language),
-        'label'       =>
-        '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none">
-						<path class="fixSvg" d="M29.2937 24.44C29.2937 24.92 29.187 25.4133 28.9603 25.8933C28.7337 26.3733 28.4403 26.8266 28.0537 27.2533C27.4003 27.9733 26.6803 28.4933 25.867 28.8266C25.067 29.16 24.2003 29.3333 23.267 29.3333C21.907 29.3333 20.4537 29.0133 18.9203 28.36C17.387 27.7066 15.8537 26.8266 14.3337 25.72C12.8003 24.6 11.347 23.36 9.96033 21.9866C8.58699 20.6 7.34699 19.1466 6.24033 17.6266C5.14699 16.1066 4.26699 14.5866 3.62699 13.08C2.98699 11.56 2.66699 10.1066 2.66699 8.71996C2.66699 7.81329 2.82699 6.94663 3.14699 6.14663C3.46699 5.33329 3.97366 4.58663 4.68033 3.91996C5.53366 3.07996 6.46699 2.66663 7.45366 2.66663C7.82699 2.66663 8.20033 2.74663 8.53366 2.90663C8.88033 3.06663 9.18699 3.30663 9.42699 3.65329L12.5203 8.01329C12.7603 8.34663 12.9337 8.65329 13.0537 8.94663C13.1737 9.22663 13.2403 9.50663 13.2403 9.75996C13.2403 10.08 13.147 10.4 12.9603 10.7066C12.787 11.0133 12.5337 11.3333 12.2137 11.6533L11.2003 12.7066C11.0537 12.8533 10.987 13.0266 10.987 13.24C10.987 13.3466 11.0003 13.44 11.027 13.5466C11.067 13.6533 11.107 13.7333 11.1337 13.8133C11.3737 14.2533 11.787 14.8266 12.3737 15.52C12.9737 16.2133 13.6137 16.92 14.307 17.6266C15.027 18.3333 15.7203 18.9866 16.427 19.5866C17.1203 20.1733 17.6937 20.5733 18.147 20.8133C18.2137 20.84 18.2937 20.88 18.387 20.92C18.4937 20.96 18.6003 20.9733 18.7203 20.9733C18.947 20.9733 19.1203 20.8933 19.267 20.7466L20.2803 19.7466C20.6137 19.4133 20.9337 19.16 21.2403 19C21.547 18.8133 21.8537 18.72 22.187 18.72C22.4403 18.72 22.707 18.7733 23.0003 18.8933C23.2937 19.0133 23.6003 19.1866 23.9337 19.4133L28.347 22.5466C28.6937 22.7866 28.9337 23.0666 29.0803 23.4C29.2137 23.7333 29.2937 24.0666 29.2937 24.44Z" stroke-width="2" stroke-miterlimit="10" stroke="#1F438C"/>
-					</svg>',
+        'label'       => self::getPlayIconLight('fix', 26),
       ];
     } else {
       return false;
@@ -288,14 +287,23 @@ class SharedView extends Singleton {
       } else {
         $data['application_only'] = self::translatePlayDescription('play_description.tv.application_only', $product);
       }
+      // #4310 refreshed card: channels + how to watch (decoder / decoder + app / app), max decoders moved to the details
+      if (isset($data['decoder_application'])) {
+        $tvAccess = Translate::get('short_tv_decoder_app');
+      } elseif (isset($data['decoder_only'])) {
+        $tvAccess = Translate::get('short_tv_decoder');
+      } else {
+        $tvAccess = Translate::get('short_tv_app');
+      }
+      $tvDecoderDetail = isset($data['decoder_application']) ? $data['decoder_application'] : (isset($data['decoder_only']) ? $data['decoder_only'] : $data['application_only']);
+      $description = Hash::get($product, 'play_description.tv.price_description.' . $this->language);
       return [
         'details'     => '<span class="fs100 fw700 text-darkblue pr-1">' . Translate::get('tv') . '</span> ' . implode(', ', $data),
+        'details_short' => '<span class="fs100 fw700 text-darkblue pr-1">' . Translate::get('tv') . '</span> ' . implode(' · ', array_filter([$data['number_tv_channel'], $tvAccess])),
+        'description_short' => self::joinDescription([str_replace('<br>', ' ', $tvDecoderDetail), $description]),
         'details_clean' => Translate::get('tv') . ': ' . strip_tags(implode(', ', $data)),
-        'description' => Hash::get($product, 'play_description.tv.price_description.' . $this->language),
-        'label'       =>
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512" width="26" height="26" fill="#1F438C">
-						<path d="M64 64V352H576V64H64zM0 64C0 28.7 28.7 0 64 0H576c35.3 0 64 28.7 64 64V352c0 35.3-28.7 64-64 64H64c-35.3 0-64-28.7-64-64V64zM128 448H512c17.7 0 32 14.3 32 32s-14.3 32-32 32H128c-17.7 0-32-14.3-32-32s14.3-32 32-32z"/>
-					</svg>',
+        'description' => $description,
+        'label'       => self::getPlayIconLight('tv', 26),
       ];
     } else {
       return false;
@@ -400,6 +408,41 @@ class SharedView extends Singleton {
     }
   }
 
+  /**
+   * #4310 Light line icons of the plays for the refreshed card: same 24px grid, same stroke, decorative (the play name is written next to it)
+   * @param string $play internet|tv|fix|mobile
+   * @param int $size width and height in px
+   * @param string $extraClass css classes added to the svg
+   * @param string $color stroke color
+   * @return string svg
+   */
+  static function getPlayIconLight($play, $size = 22, $extraClass = '', $color = '#213B82') {
+    $paths = [
+      // laptop
+      'internet' => '<rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/>',
+      // screen on a stand
+      'tv'       => '<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M12 16v4"/><path d="M8 20h8"/>',
+      // handset, tilted like the previous icon (own drawing)
+      'fix'      => '<path d="M5 3.5h3a1 1 0 0 1 1 .9l.5 3.6a1 1 0 0 1-.4 1L7.3 10.3a12 12 0 0 0 6.4 6.4l1.3-1.8a1 1 0 0 1 1-.4l3.6.5a1 1 0 0 1 .9 1v3a1.5 1.5 0 0 1-1.6 1.5C10.5 20 4 13.5 3.5 5.1A1.5 1.5 0 0 1 5 3.5z"/>',
+      // smartphone
+      'mobile'   => '<rect x="6.5" y="2.5" width="11" height="19" rx="2"/><path d="M11 18.5h2"/>',
+    ];
+    if (!isset($paths[$play])) {
+      return '';
+    }
+    return '<svg class="play-icon-light' . ($extraClass ? ' ' . $extraClass : '') . '" xmlns="http://www.w3.org/2000/svg" width="' . (int)$size . '" height="' . (int)$size . '" viewBox="0 0 24 24" fill="none" stroke="' . htmlspecialchars($color) . '" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' . $paths[$play] . '</svg>';
+  }
+
+  /**
+   * #4310 Details of a play in the refreshed card: extra infos moved out of the play line + the operator description
+   */
+  static function joinDescription($parts) {
+    $parts = array_filter($parts, function ($part) {
+      return trim(strip_tags((string)$part)) !== '';
+    });
+    return implode('<br>', $parts);
+  }
+
   static function getDisplayedProductCount($item) {
     if ($item['plays']['mobile'] != false && $item['count'] > 1) {
       return $item['count'] . '&nbspx&nbsp';
@@ -448,6 +491,9 @@ class SharedView extends Singleton {
     $formatted_product['brand_logo'] = Hash::get($product, 'brand.fact_sheet.logo.small');
     $formatted_product['product_sheet_url'] = Hash::get($product, 'web.product_sheet_url.' . $language, '');
     $formatted_product['brand_bg_color'] = $this->getBrandColorBg(Hash::get($product, 'brand.fact_sheet.color_code'));
+    // #4310 brand color (hex with #), used as the top border of the refreshed card
+    $brandColorCode = Hash::get($product, 'brand.fact_sheet.color_code');
+    $formatted_product['brand_color'] = !empty($brandColorCode) ? '#' . ltrim($brandColorCode, '#') : '';
 
     // Product play details
     $formatted_product['plays']['internet'] = $this->getInternetDetails($product, $version);
@@ -608,6 +654,105 @@ class SharedView extends Singleton {
   }
 
   /**
+   * #4310 Raw data of the "your advantages" block of the product card: operator promo + Astel cashback.
+   * Prices must already be processed with VAT.
+   * @param array $data price, discounted_price (0 = no promo), discounted_price_period (0 = no end date),
+   *   activation_fee, installation_fee, activation_fee_reduced, installation_fee_reduced, is_solo_mobile, cashback
+   * @return array
+   */
+  static function getAdvantages($data) {
+    $price = (float)Hash::get($data, 'price', 0);
+    $discountedPrice = (float)Hash::get($data, 'discounted_price', 0);
+    $setupFull = (float)Hash::get($data, 'activation_fee', 0) + (float)Hash::get($data, 'installation_fee', 0);
+    $setupReduced = (float)Hash::get($data, 'activation_fee_reduced', 0) + (float)Hash::get($data, 'installation_fee_reduced', 0);
+
+    return [
+      'monthly_discount' => ($discountedPrice > 0 && $discountedPrice < $price) ? round($price - $discountedPrice, 2) : 0,
+      'discount_period'  => (int)Hash::get($data, 'discounted_price_period', 0),
+      'setup_discount'   => $setupFull > $setupReduced ? round($setupFull - $setupReduced, 2) : 0,
+      'setup_offered'    => $setupFull > 0 && $setupReduced == 0,
+      // same rule as getHtmlForPriceWithPossibleReduction(): the reduced price only counts when lower than the full price
+      'setup_free'       => ($setupFull > $setupReduced ? $setupReduced : $setupFull) == 0,
+      'is_solo_mobile'   => (bool)Hash::get($data, 'is_solo_mobile', false),
+      'cashback'         => abs((float)Hash::get($data, 'cashback', 0)),
+    ];
+  }
+
+  /**
+   * #4310 Plain price for a sentence (no decimal superscript): "40 €" / "€40", "12,50 €"
+   */
+  static function formatPlainPrice($price) {
+    $language = AstelContext::getInstance()->getLanguage();
+    $price = (float)$price;
+    $number = (floor($price) == $price) ? (string)(int)$price : number_format($price, 2, ',', '.');
+    return $language == 'NL' ? '€' . $number : $number . '&nbsp;€';
+  }
+
+  /**
+   * #4310 HTML of the "your advantages" block: what the operator gives + what Astel refunds on top.
+   * @param array $advantages from getAdvantages()
+   * @param bool $showCashback false when the partner has no cashback
+   * @return string
+   */
+  static function renderAdvantages($advantages, $showCashback = true, $productNames = []) {
+    if (empty($advantages)) {
+      return '';
+    }
+    $html = '';
+
+    // Operator promo
+    $promoParts = [];
+    if ($advantages['monthly_discount'] > 0) {
+      $promoParts[] = $advantages['discount_period'] > 0
+        ? Translate::get('advantages_monthly_during', [self::formatPlainPrice($advantages['monthly_discount']), $advantages['discount_period']])
+        : Translate::get('advantages_monthly', [self::formatPlainPrice($advantages['monthly_discount'])]);
+    }
+    if ($advantages['setup_offered']) {
+      $promoParts[] = Translate::get($advantages['is_solo_mobile'] ? 'advantages_activation_offered' : 'advantages_setup_offered');
+    } elseif ($advantages['setup_discount'] > 0) {
+      $promoParts[] = Translate::get($advantages['is_solo_mobile'] ? 'advantages_activation_reduced' : 'advantages_setup_reduced', [self::formatPlainPrice($advantages['setup_discount'])]);
+    }
+    // Gifts only written in the product name ("... + cadeau à 99 €", same wording in NL), not as a figured promo
+    // (shown first: the most concrete advantage)
+    $promoParts = array_merge(self::getGiftsFromProductNames($productNames), $promoParts);
+    if (!empty($promoParts)) {
+      $html .= '<p class="card-advantages__promo">' . Translate::get('advantages_operator_promo') . ' ' . implode(', ', $promoParts) . '</p>';
+    }
+
+    // Astel cashback, on top of the operator promo
+    if ($showCashback && $advantages['cashback'] > 0) {
+      $html .= '<button type="button" class="card-advantages__cashback" data-toggle="modal" data-target="#pluginModalCashback">'
+        . '<span>' . Translate::get('advantages_cashback', [self::formatPlainPrice($advantages['cashback'])]) . '</span>'
+        . ' <i class="fa fa-info-circle" aria-hidden="true"></i></button>';
+    }
+
+    return empty($html) ? '' : '<div class="card-advantages">' . $html . '</div>';
+  }
+
+  /**
+   * #4310 Gifts written in product names, e.g. "Proximus Flex+ : internet Mega Fiber + Mobile Flex+ Maxi + cadeau à 99 €"
+   * or "... + cadeau voor €99" => ["cadeau à 99 €"]. Each gift is returned once, even if several products carry it.
+   * @param array $productNames
+   * @return array
+   */
+  static function getGiftsFromProductNames($productNames) {
+    $gifts = [];
+    foreach ((array)$productNames as $name) {
+      $name = html_entity_decode(strip_tags((string)$name), ENT_QUOTES, 'UTF-8');
+      if (preg_match_all('/\+\s*(cadeau\b[^+]*)/iu', $name, $matches)) {
+        foreach ($matches[1] as $gift) {
+          $gift = trim(preg_replace('/\s+/u', ' ', $gift), " \t\n\r\0\x0B-–:,");
+          $gift = mb_strtolower(mb_substr($gift, 0, 1)) . mb_substr($gift, 1); // "Cadeau" => "cadeau", like the other promo parts
+          if ($gift !== '' && !in_array(mb_strtolower($gift), array_map('mb_strtolower', $gifts))) {
+            $gifts[] = $gift;
+          }
+        }
+      }
+    }
+    return array_map('htmlspecialchars', $gifts);
+  }
+
+  /**
    * @param $product
    * Prepare the summary of a product to be displayed in a card - Used for front, not for COMP
    */
@@ -630,6 +775,17 @@ class SharedView extends Singleton {
       'setup'                  => self::getProductActivationAndOrInstallationPrice($product),
       'max_activation_time'    => Translate::get('max_activation_time', [$product['brand_name'], $product['max_activation_time']]),
       'products_total_savings' => $savings > 0 ? Translate::get('total_savings', self::formatPrice($savings)) : null,
+      'advantages'             => self::getAdvantages([
+        'price'                    => Hash::get($product, 'price', 0),
+        'discounted_price'         => Hash::get($product, 'discounted_price', 0),
+        'discounted_price_period'  => Hash::get($product, 'discounted_price_period', 0),
+        'activation_fee'           => Hash::get($product, 'activation_fee', 0),
+        'installation_fee'         => Hash::get($product, 'installation_fee', 0),
+        'activation_fee_reduced'   => Hash::get($product, 'activation_fee_reduced', 0),
+        'installation_fee_reduced' => Hash::get($product, 'installation_fee_reduced', 0),
+        'is_solo_mobile'           => !empty($product['is_mobile']) && empty($product['is_fix']) && empty($product['is_internet']) && empty($product['is_tv']),
+        'cashback'                 => Hash::get($product, 'commission.cashback_amount', 0),
+      ]),
       'quality_score_raw'      => $qualityScore,
       'quality_score'          => $qualityScore > 0 ? self::renderStar($qualityScore) : '',
     ];
