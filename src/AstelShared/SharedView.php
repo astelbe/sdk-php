@@ -212,7 +212,7 @@ class SharedView extends Singleton {
       $description = Hash::get($product, 'play_description.mobile.price_description.' . $this->language);
       return [
         'details'     => '<span class="fs100 fw700 text-darkblue pr-1">' . Translate::get('gsm') . '</span>' . implode(', ', $details),
-        'details_short' => '<span class="fs100 fw700 text-darkblue pr-1">' . Translate::get('gsm') . '</span>' . implode(' · ', array_filter([$details['included_data_volume'], $details['included_minutes_calls']])),
+        'details_short' => '<span class="fw700 text-darkblue pr-1">' . Translate::get('gsm') . '</span>' . implode(' · ', array_filter([$details['included_data_volume'], $details['included_minutes_calls']])),
         'description_short' => self::joinDescription([$details['included_sms'], $description]),
         'details_clean' => Translate::get('gsm') . ': ' . strip_tags(implode(', ', $details)),
         'description' => $description,
@@ -244,7 +244,7 @@ class SharedView extends Singleton {
       $short = [$data['bandwidth_download'], $data['bandwidth_upload'], self::translatePlayDescription('play_description.internet.bandwidth_volume', $product)];
       return [
         'details'     => '<span class="fs100 fw700 text-darkblue pr-1">' . Translate::get('internet') . '</span>' . implode(', ', $data),
-        'details_short' => '<span class="fs100 fw700 text-darkblue pr-1">' . Translate::get('internet') . '</span>' . implode(' · ', array_filter($short)),
+        'details_short' => '<span class="fw700 text-darkblue pr-1">' . Translate::get('internet') . '</span>' . implode(' · ', array_filter($short)),
         'description_short' => self::joinDescription([$extra_data_string, $original_description]),
         'details_clean' => Translate::get('internet') . ': ' . strip_tags(implode(', ', $data)),
         'description' => $description_with_extra,
@@ -260,7 +260,7 @@ class SharedView extends Singleton {
     if ($Product->isType($product, 'F')) {
       return [
         'details'     => '<span class="fs100 fw700 text-darkblue pr-1">' . Translate::get('fix') . '</span> ' . self::translatePlayDescription('play_description.fix.included_minutes_calls', $product),
-        'details_short' => '<span class="fs100 fw700 text-darkblue pr-1">' . Translate::get('fix') . '</span> ' . self::translatePlayDescription('play_description.fix.included_minutes_calls', $product),
+        'details_short' => '<span class="fw700 text-darkblue pr-1">' . Translate::get('fix') . '</span> ' . self::translatePlayDescription('play_description.fix.included_minutes_calls', $product),
         'description_short' => Hash::get($product, 'play_description.fix.price_description.' . $this->language),
         'details_clean' => Translate::get('fix') . ': ' . strip_tags(implode(', ', self::translatePlayDescription('play_description.fix.included_minutes_calls', $product))),
         'description' => Hash::get($product, 'play_description.fix.price_description.' . $this->language),
@@ -299,7 +299,7 @@ class SharedView extends Singleton {
       $description = Hash::get($product, 'play_description.tv.price_description.' . $this->language);
       return [
         'details'     => '<span class="fs100 fw700 text-darkblue pr-1">' . Translate::get('tv') . '</span> ' . implode(', ', $data),
-        'details_short' => '<span class="fs100 fw700 text-darkblue pr-1">' . Translate::get('tv') . '</span> ' . implode(' · ', array_filter([$data['number_tv_channel'], $tvAccess])),
+        'details_short' => '<span class="fw700 text-darkblue pr-1">' . Translate::get('tv') . '</span> ' . implode(' · ', array_filter([$data['number_tv_channel'], $tvAccess])),
         'description_short' => self::joinDescription([str_replace('<br>', ' ', $tvDecoderDetail), $description]),
         'details_clean' => Translate::get('tv') . ': ' . strip_tags(implode(', ', $data)),
         'description' => $description,
@@ -726,7 +726,7 @@ class SharedView extends Singleton {
         . ' <i class="fa fa-info-circle" aria-hidden="true"></i></button>';
     }
 
-    return empty($html) ? '' : '<div class="card-advantages">' . $html . '</div>';
+    return empty($html) ? '' : '<div class="card-advantages fs-base">' . $html . '</div>';
   }
 
   /**

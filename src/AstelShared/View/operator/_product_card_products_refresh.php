@@ -45,15 +45,15 @@ foreach ($result['products'] as $item) {
       </div>
     <?php } ?>
     <div class="card-addon">
-      <span class="card-addon__plus" aria-hidden="true">+</span>
+      <span class="card-addon__plus fs-md" aria-hidden="true">+</span>
       <div class="card-addon__body">
         <?= $linkOpen ?>
-        <h3 class="card-addon__name underlineWhenHovered"><?= self::getDisplayedProductCount($item) ?><?= $displayedName ?></h3>
+        <h3 class="card-addon__name underlineWhenHovered fs-base"><?= self::getDisplayedProductCount($item) ?><?= $displayedName ?></h3>
         <?= $linkClose ?>
       </div>
       <?php // details on the full width of the card, aligned on the left edge (not under the "+") ?>
       <div class="card-addon__details">
-        <div class="card-addon__plays product-plays" style="border-left-color: <?= str_replace(', 0.1)', ', 0.35)', $item['brand_bg_color']) ?>"><?= self::getPlayIconLight('mobile', 18, 'card-addon__icon') ?><span><?= $item['plays']['mobile']['details_short'] ?></span></div>
+        <div class="card-addon__plays product-plays fs-sm" style="border-left-color: <?= str_replace(', 0.1)', ', 0.35)', $item['brand_bg_color']) ?>"><?= self::getPlayIconLight('mobile', 18, 'card-addon__icon') ?><span><?= $item['plays']['mobile']['details_short'] ?></span></div>
         <div class="position-relative toggleProductListingDetails__content sub-details-infos">
           <?= $item['plays']['mobile']['description_short'] ?>
         </div>
@@ -63,7 +63,7 @@ foreach ($result['products'] as $item) {
   } else {
     // MAIN PRODUCT: block
     if ($cpt > 1) { ?>
-      <div class="card-addon__plus card-addon__plus--block" aria-hidden="true">+</div>
+      <div class="card-addon__plus card-addon__plus--block fs-md" aria-hidden="true">+</div>
     <?php }
     if (($cpt == 1 || $item['brand_name'] !== $firstBrandName) && $displayOperator) { ?>
       <div class="my-2 text-center" style="height: 30px">
@@ -71,7 +71,7 @@ foreach ($result['products'] as $item) {
       </div>
     <?php } ?>
     <?= $linkOpen ?>
-    <h3 class="px-1 underlineWhenHovered card-title<?= $cpt == 1 ? ' card-title--main' : '' ?>">
+    <h3 class="px-1 underlineWhenHovered card-title fs-md<?= $cpt == 1 ? ' card-title--main' : '' ?>">
       <?= self::getDisplayedProductCount($item) ?><?= $displayedName ?>
     </h3>
     <?= $linkClose ?>
@@ -80,16 +80,16 @@ foreach ($result['products'] as $item) {
         if ($play === false) {
           continue;
         } ?>
-        <div class="d-flex align-items-center card-plays__line">
+        <div class="d-flex align-items-center card-plays__line fs-sm">
           <div class="mr-1 card-plays__icon">
             <?= self::getPlayIconLight($playKey) ?>
           </div>
-          <div class="product-plays fs100">
+          <div class="product-plays">
             <?= $play['details_short'] ?>
           </div>
         </div>
         <?php if (trim(strip_tags($play['description_short'])) !== '') { ?>
-          <div class="position-relative toggleProductListingDetails__content sub-details-infos card-plays__details">
+          <div class="position-relative toggleProductListingDetails__content sub-details-infos card-plays__details fs-sm">
             <?= $play['description_short'] ?>
           </div>
         <?php } ?>
@@ -104,7 +104,7 @@ foreach ($result['products'] as $item) {
   role="button"
   aria-expanded="false"
   aria-controls="toggleProductListingDetails__content"
-  class="d-block w-100 p-0 mb-2 text-center text-blue toggleProductListingDetails">
+  class="d-block w-100 p-0 mb-2 text-center text-blue fs-sm toggleProductListingDetails">
   <span class="showDetails">
     <?= Translate::get('switch_details'); ?> <i class="fa fa-chevron-down"></i>
   </span>

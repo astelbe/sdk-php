@@ -129,7 +129,7 @@ if ($cardRefresh) {
         }
         $ratingValue = $qualityScoreRaw > 0 ? max(1.0, min(5.0, round($qualityScoreRaw / 20, 1))) : 0;
       ?>
-        <div class="cursor-pointer modalClick mb-2" data-toggle="modal" data-target="#modalQuality">
+        <div class="cursor-pointer modalClick mb-2<?= $cardRefresh ? ' fs-sm' : '' ?>" data-toggle="modal" data-target="#modalQuality">
           <?= $result['result_summary']['quality_score']; ?>
           <?php if ($ratingValue > 0 && $ratingCount > 0): ?>
             <?= $ratingValue ?>/5 <span class="text-muted">(<?= $ratingCount ?>)</span>
