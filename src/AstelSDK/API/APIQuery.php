@@ -125,6 +125,9 @@ class APIQuery {
 		curl_setopt($this->ch, CURLOPT_RETURNTRANSFER, true);
 		curl_setopt($this->ch, CURLOPT_VERBOSE, 0);
 		curl_setopt($this->ch, CURLOPT_HEADER, 1);
+		// Empty string = send Accept-Encoding with every encoding this curl supports (gzip, deflate...):
+		// API Gateway then compresses the JSON (~80-90% less data transfer) and curl decodes it transparently.
+		curl_setopt($this->ch, CURLOPT_ENCODING, '');
 		curl_setopt($this->ch, CURLOPT_URL, $this->lastUrl);
 	}
 	

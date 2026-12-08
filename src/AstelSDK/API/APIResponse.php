@@ -99,14 +99,20 @@ class APIResponse implements \Iterator, \JsonSerializable {
 	
 	public function setHeader($rawHeaders) {
 		$headers = [];
-		foreach (explode("\r\n", $rawHeaders) as $i => $line) {
-			if ($i === 0) {
+		// The raw block ends with an empty line, and can hold several responses (100 Continue, redirects):
+		// skip empty lines, keep the last status line, split each header on its first ':' only
+		foreach (explode("\r\n", $rawHeaders) as $line) {
+			if (trim($line) === '') {
+				continue;
+			}
+			if (strpos($line, ':') === false) {
 				$headers['http_code'] = $line;
-			} else {
-				list ($key, $value) = explode(': ', $line);
-				if ($key !== '') {
-					$headers[$key] = $value;
-				}
+				continue;
+			}
+			list ($key, $value) = explode(':', $line, 2);
+			$key = trim($key);
+			if ($key !== '') {
+				$headers[$key] = trim($value);
 			}
 		}
 		
