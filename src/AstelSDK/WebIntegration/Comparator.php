@@ -65,10 +65,55 @@ class Comparator extends AbstractWebIntegration {
 			$encryptionKey = $this->context->getEncryptionKey();
 		}
 
+		$getParams = $this->getComparatorParamsFromGET();
+
+		if (isset($_GET['is_static_display'])) {
+			$getParams['is_static_display'] = $_GET['is_static_display'];
+		}
+		if (isset($_GET['username'])) {
+			$getParams['username'] = $_GET['username'];
+		}
+
+		if (isset($_GET['partnerID'])) {
+			$getParams['partnerID'] = $_GET['partnerID'];
+		}
+
+		$getParams['page_title'] = $seoData['title'] ?? null;
+		$getParams['page_description'] = $seoData['description'] ?? null;
+
+		$paramsURL = $this->getParamsUrl($getParams, $encryptionKey);
+
+
+		$script = '';
+		if ($useDefer) {
+			// Use defer to load comparator script
+			// In astel.js, the script is then loaded with getAstelComparator. Inline script does not work with defer
+			$script = '<script>
+				var comparator_paramsURL = "' . $paramsURL . '";
+				var comparator_language = "' . $this->context->getLanguage() . '";
+			</script>';
+		} else {
+			// Regular script loading, i.e for partner integration
+			$script = '<script>
+				getAstelComparator("comparatorDiv", "' . $this->context->getLanguage() . '", "' . $paramsURL . '");
+			</script>';
+		}
+		return $script;
+	}
+
+	/**
+	 * Convert the comparator GET params of the current page URL (?internet=3&mobile=1&order_type=2...)
+	 * into the params understood by the comparator (is_internet, internet_usage, order_type...).
+	 * Also used by the website to render the comparator results server side from the same URL.
+	 * Be aware that $_GET param names are not the same in comparator scripts
+	 *
+	 * @return array
+	 */
+	public function getComparatorParamsFromGET() {
+		global $_GET;
+
 		$getParams = [];
 
-		// Process $_GET params
-		// Be aware that $_GET param names are not the same in comparator scripts
 		$defaultGET = [
 			'mobile' => 0,
 			'fixe' => 0,
@@ -193,42 +238,43 @@ class Comparator extends AbstractWebIntegration {
 			$getParams['is_student'] = $isStudent;
 		}
 
-		if (isset($_GET['is_static_display'])) {
-			$getParams['is_static_display'] = $_GET['is_static_display'];
-		}
-		if (isset($_GET['username'])) {
-			$getParams['username'] = $_GET['username'];
-		}
-
-		if (isset($_GET['partnerID'])) {
-			$getParams['partnerID'] = $_GET['partnerID'];
-		}
-
-		$getParams['page_title'] = $seoData['title'] ?? null;
-		$getParams['page_description'] = $seoData['description'] ?? null;
-
-		$paramsURL = $this->getParamsUrl($getParams, $encryptionKey);
-
-
-		$script = '';
-		if ($useDefer) {
-			// Use defer to load comparator script
-			// In astel.js, the script is then loaded with getAstelComparator. Inline script does not work with defer
-			$script = '<script>
-				var comparator_paramsURL = "' . $paramsURL . '";
-				var comparator_language = "' . $this->context->getLanguage() . '";
-			</script>';
-		} else {
-			// Regular script loading, i.e for partner integration
-			$script = '<script>
-				getAstelComparator("comparatorDiv", "' . $this->context->getLanguage() . '", "' . $paramsURL . '");
-			</script>';
-		}
-		return $script;
+		return $getParams;
 	}
 
-	public function getScriptLoadComparatorParameterBar($encryptionKey = null) {
-		$paramsURL = $this->getParamsUrl(null, $encryptionKey);
+	/**
+	 * Prepare script for the standalone parameter bar display (no results, only the bar)
+	 *
+	 * @param string|null $encryptionKey
+	 * @param array $options
+	 *    'external_list' (bool) The results list is rendered by the website itself (server side) instead of the comparator engine.
+	 *        The bar is then initialised with the comparator GET params of the page URL, and on submit it updates
+	 *        the page URL (history.pushState) and reloads the website results list fragment, without page reload.
+	 *    'defer' (bool) Prepare inline vars to be used with defer loading of comparator script
+	 *        (in astel.js, the bar is then loaded with getAstelStandaloneParameterBar)
+	 *
+	 * @return string
+	 */
+	public function getScriptLoadComparatorParameterBar($encryptionKey = null, $options = []) {
+		if (!$encryptionKey) {
+			$encryptionKey = $this->context->getEncryptionKey();
+		}
+		$getParams = null;
+		if (!empty($options['external_list'])) {
+			$getParams = $this->getComparatorParamsFromGET();
+			$getParams['external_list'] = 1;
+			if (isset($_GET['partnerID'])) {
+				$getParams['partnerID'] = $_GET['partnerID'];
+			}
+		}
+		$paramsURL = $this->getParamsUrl($getParams, $encryptionKey);
+
+		if (!empty($options['defer'])) {
+			return '<script>
+				var comparatorBar_paramsURL = "' . $paramsURL . '";
+				var comparatorBar_language = "' . $this->context->getLanguage() . '";
+			</script>';
+		}
+
 		return '<script>
 			// Make sure script works when navigating back to the page
 			var comparatorBarIsLoaded = false;

@@ -189,6 +189,9 @@ class ProductCompare extends APIModel {
 		  case 'delay':
 			$this->paramOrderByDelay();
 			break;
+		  case 'savings':
+			$this->paramOrderBySavings();
+			break;
 		}
 	}
 
@@ -245,7 +248,28 @@ class ProductCompare extends APIModel {
 		}
 		$this->default_params['order'] = 'delay';
 	}
-	
+
+	public function paramOrderBySavings() {
+		if (empty($this->default_params)) {
+			$this->prepare();
+		}
+		$this->default_params['order'] = 'savings';
+	}
+
+	/**
+	 * Include student products in the results (the API excludes them by default)
+	 */
+	public function paramIsStudent($is_student = true) {
+		if (empty($this->default_params)) {
+			$this->prepare();
+		}
+		if ($is_student) {
+			$this->default_params['is_student'] = 1;
+		} else {
+			unset($this->default_params['is_student']);
+		}
+	}
+
 	protected function getAll(array $params = []) {
 		$query = $this->newQuery();
 		$query->setUrl('v2_00/product/compare');
