@@ -92,9 +92,9 @@ class GooglePlaceAutocomplete extends Singleton {
             <span id="<?= $id_ . $addressComponent['varName'] ?>_status" class="pl-1">
               <?php 
               if (!empty($addressComponent['value'])) { debug('ok'); ?>
-                <?= $addressComponent['value'] ?> <i class="fa fa-check" style="color:#28a745ad;"></i>
+                <?= $addressComponent['value'] ?> <i class="astel-icon astel-icon-check" style="color:#28a745ad;"></i>
               <?php } else { ?>
-                <i class="fa fa-close" style="color:#ce0000d1;"></i>
+                <i class="astel-icon astel-icon-close" style="color:#ce0000d1;"></i>
               <?php } ?>
             </span>
           </div>

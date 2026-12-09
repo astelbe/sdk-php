@@ -180,19 +180,19 @@ class SharedView extends Singleton {
     $s = 0;
     $fullStars = floor($quality);
     while ($s < $fullStars) {
-      $html .= ' <i class="fa fa-star"></i> ';
+      $html .= ' <i class="astel-icon astel-icon-star"></i> ';
       $s++;
     }
     $halfStars = ceil($quality) - $fullStars;
     $s = 0;
     while ($s < $halfStars) {
-      $html .= ' <i class="fa fa-star-half-o"></i> ';
+      $html .= ' <i class="astel-icon astel-icon-star-half-o"></i> ';
       $s++;
     }
     $emptyStats = 5 - $fullStars - $halfStars;
     $s = 0;
     while ($s < $emptyStats) {
-      $html .= ' <i class="fa fa-star-o"></i> ';
+      $html .= ' <i class="astel-icon astel-icon-star-o"></i> ';
       $s++;
     }
 
@@ -723,7 +723,7 @@ class SharedView extends Singleton {
     if ($showCashback && $advantages['cashback'] > 0) {
       $html .= '<button type="button" class="card-advantages__cashback" data-toggle="modal" data-target="#pluginModalCashback">'
         . '<span>' . Translate::get('advantages_cashback', [self::formatPlainPrice($advantages['cashback'])]) . '</span>'
-        . ' <i class="fa fa-info-circle" aria-hidden="true"></i></button>';
+        . ' <i class="astel-icon astel-icon-info-circle" aria-hidden="true"></i></button>';
     }
 
     return empty($html) ? '' : '<div class="card-advantages fs-base">' . $html . '</div>';
@@ -1079,7 +1079,7 @@ class SharedView extends Singleton {
       // Format the modal link and modal content
       $formattedModaleLink =
         '<p class="fs087 mt-1 mb-2 cursor-pointer noUnderline" data-toggle="modal" data-target="#modalPlugs_' . $modalKey . '">
-						<span class=underlinedTitle>' . Translate::get('plug_used') . '<i class=" pl-2 fa fa-info"></i></span><br>'
+						<span class=underlinedTitle>' . Translate::get('plug_used') . '<i class=" pl-2 astel-icon astel-icon-info"></i></span><br>'
         . $plugsModaleLink .
         '</p>';
 
@@ -1183,7 +1183,7 @@ class SharedView extends Singleton {
       $dataAttrs .= 'data-order-url="' . htmlspecialchars($orderUrl) . '" ';
     }
 
-    $label = '<i class="fa fa-phone mr-2"></i>' . Translate::get('call_me_request');
+    $label = '<i class="astel-icon astel-icon-phone mr-2"></i>' . Translate::get('call_me_request');
     $toggle = 'data-toggle="modal" data-target="#modalCallMeShared" ';
 
     if ($asLink) {

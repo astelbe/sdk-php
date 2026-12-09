@@ -106,7 +106,7 @@ $params['bonus_header'] = [
 					<?php if (Hash::get($params, 'options.display_quality_stars', false) === true) { ?>
 						<div class="position-relative d-inline-block cursor-pointer modalClick" data-toggle="modal" data-target="#modalQualityStars" style="display:inline-block">
 							<div class="ml-3"><?= self::renderStar($product['quality_score']) ?>
-								<i class="fa fa-info pl-2"></i>
+								<i class="astel-icon astel-icon-info pl-2"></i>
 							</div>
 						</div>
 					<?php } ?>
@@ -211,7 +211,7 @@ $params['bonus_header'] = [
 					<?php if (Hash::get($params, 'options.display_quality_stars', false) === true) { ?>
 						<div class="position-relative d-inline-block cursor-pointer modalClick" data-toggle="modal" data-target="#modalQualityStars" style="display:inline-block">
 							<div class="my-2"><?= self::renderStar($product['quality_score']) ?>
-								<i class="fa fa-info pl-2"></i>
+								<i class="astel-icon astel-icon-info pl-2"></i>
 							</div>
 						</div>
 					<?php } ?>

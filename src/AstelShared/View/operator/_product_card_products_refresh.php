@@ -106,9 +106,9 @@ foreach ($result['products'] as $item) {
   aria-controls="toggleProductListingDetails__content"
   class="d-block w-100 p-0 mb-2 text-center text-blue fs-sm toggleProductListingDetails">
   <span class="showDetails">
-    <?= Translate::get('switch_details'); ?> <i class="fa fa-chevron-down"></i>
+    <?= Translate::get('switch_details'); ?> <i class="astel-icon astel-icon-chevron-down"></i>
   </span>
   <span class="hideDetails d-none">
-    <?= Translate::get('hide_details'); ?> <i class="fa fa-chevron-up"></i>
+    <?= Translate::get('hide_details'); ?> <i class="astel-icon astel-icon-chevron-up"></i>
   </span>
 </a>

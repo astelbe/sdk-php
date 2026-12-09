@@ -133,12 +133,12 @@ class Typeahead extends Singleton {
 		if ($this->show_button_validate) {
 
 			$html .= '<div class="btn btn-primary ml-2" id="typeahead__validate_button' . $this->typeahead_id . '" style="height:38px">
-					    <i class="fa fa-arrow-right"></i>
+					    <i class="astel-icon astel-icon-arrow-right"></i>
 					</div>';
 		}
 		$html .= $this->show_clear_button ?
 			'<div class="pl-2 pt-2" id="typeahead_clear_btn' . $this->typeahead_id . '">
-				<i class="fa fa-times-circle text-muted font-s-12" aria-hidden="true"></i>
+				<i class="astel-icon astel-icon-times-circle text-muted font-s-12" aria-hidden="true"></i>
 			</div>' : '';
 		$html .= '</div>';
 		// Error message : no matching CP
