@@ -4,9 +4,16 @@ use AstelShared\Translate\Translate;
 use CakeUtility\Hash;
 
 // debug($result);
+// #4310 refreshed card (Astel private websites): operator color as top border, neutral colors, "your advantages" block
+$cardRefresh = !empty($params['options']['card_refresh']);
+$cardBrandColor = '';
+if ($cardRefresh) {
+  $firstCardProduct = reset($result['products']);
+  $cardBrandColor = !empty($firstCardProduct['brand_color']) ? $firstCardProduct['brand_color'] : '';
+}
 ?>
 
-<div class="product-card position-relative mb-3<?= $isCurrent ? ' current-highlight' : '' ?>">
+<div class="product-card position-relative mb-3<?= !empty($isCurrent) ? ' current-highlight' : '' ?><?= $cardRefresh ? ' product-card--refresh' : '' ?>">
 
   <?php if (isset($result['result_index'])) {
   ?>
@@ -19,7 +26,7 @@ use CakeUtility\Hash;
       <?= $result_index  ?>
     </div>
   <?php } ?>
-  <?php if ($cashback) { ?>
+  <?php if (!empty($cashback) && !$cardRefresh) { ?>
     <div
       class="mt-n3 ml-3 py-0 px-3 cursor-pointer position-absolute rounded-sm plugin-hidden-optional-element cashback-amount bg-pink hoverUnderline modalClick "
       data-toggle="modal" data-target="#pluginModalCashback"
@@ -27,8 +34,12 @@ use CakeUtility\Hash;
       <?= $cashback ?> <i class="fa fa-info pl-1" style="font-size:1rem"></i>
     </div>
   <?php } ?>
-  <div class="px-3 pt-4 pb-2 rounded-15 d-flex h-100 flex-column justify-content-between align-item-end information-box">
+  <div class="px-3 pt-4 pb-2 rounded-15 d-flex h-100 flex-column justify-content-between align-item-end information-box"<?= $cardBrandColor ? ' style="border-top-color: ' . htmlspecialchars($cardBrandColor) . '"' : '' ?>>
     <?php
+    if ($cardRefresh) {
+      // #4310 refreshed card: products and plays rendered by their own partial
+      include __DIR__ . '/_product_card_products_refresh.php';
+    } else {
     $cpt = 1; // To display "+"
     foreach ($result['products'] as $subkey => $item) {
       if ($cpt > 1) { ?>
@@ -103,6 +114,7 @@ use CakeUtility\Hash;
     <?php
       $cpt++;
     }
+    } // end of the original card products
     ?>
 
     <div class="results-price d-flex text-center flex-column justify-content-center mt-auto pt-1">
@@ -117,7 +129,7 @@ use CakeUtility\Hash;
         }
         $ratingValue = $qualityScoreRaw > 0 ? max(1.0, min(5.0, round($qualityScoreRaw / 20, 1))) : 0;
       ?>
-        <div class="cursor-pointer modalClick mb-2" data-toggle="modal" data-target="#modalQuality">
+        <div class="cursor-pointer modalClick mb-2<?= $cardRefresh ? ' fs-sm' : '' ?>" data-toggle="modal" data-target="#modalQuality">
           <?= $result['result_summary']['quality_score']; ?>
           <?php if ($ratingValue > 0 && $ratingCount > 0): ?>
             <?= $ratingValue ?>/5 <span class="text-muted">(<?= $ratingCount ?>)</span>
@@ -133,12 +145,16 @@ use CakeUtility\Hash;
         <?php echo $result['result_summary']['displayed_price']; ?>
       </p>
       <div class="setup-wrapper mb-2">
-        <div class="mb-0">
-          <?php echo $result['result_summary']['setup']; ?>
-        </div>
+        <?php
+        // #4310 refreshed card: no setup line when it is free (already said in the advantages block)
+        if (!($cardRefresh && !empty($result['result_summary']['advantages']['setup_free']))) { ?>
+          <div class="mb-0">
+            <?php echo $result['result_summary']['setup']; ?>
+          </div>
+        <?php } ?>
         <?php
         // PRODUCT TOTAL SAVINGS
-        if (!empty($result['result_summary']['products_total_savings'])) { ?>
+        if (!empty($result['result_summary']['products_total_savings']) && !$cardRefresh) { ?>
           <p class="total-savings modalClick hoverUnderline cursor-pointer mb-0" data-toggle="modal"
             data-target="#modalTotalSavings<?= $params['id'] ?>">
             <?= $result['result_summary']['products_total_savings'] ?>
@@ -165,6 +181,22 @@ use CakeUtility\Hash;
           </div>
         <?php } ?>
       </div>
+      <?php
+      // #4310 YOUR ADVANTAGES: operator promo + Astel cashback on top + total savings
+      if ($cardRefresh && !empty($result['result_summary']['advantages'])) {
+        $advantagesProductNames = [];
+        foreach ($result['products'] as $advantagesProduct) {
+          if (is_array($advantagesProduct)) {
+            $advantagesProductNames[] = isset($advantagesProduct['short_name']) ? $advantagesProduct['short_name'] : '';
+            $advantagesProductNames[] = isset($advantagesProduct['name']) ? $advantagesProduct['name'] : '';
+          }
+        }
+        echo \AstelShared\SharedView::renderAdvantages(
+          $result['result_summary']['advantages'],
+          (isset($result['cashback_source']) ? $result['cashback_source'] : '') != 'None',
+          $advantagesProductNames
+        );
+      } ?>
       <div class="my-1 d-flex gap-2">
         <div class="flex-grow-1">
           <?php // ORDER BUTTON 
