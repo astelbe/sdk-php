@@ -119,7 +119,7 @@ class Comparator extends AbstractWebIntegration {
 		}
 		// Fix
 		// Can use 'fixe' or 'fix'. Comp V2 code send url with 'fix'
-		$is_fix = $_GET['fixe'] ?: $_GET['fix'] ?: false;
+		$is_fix = !empty($_GET['fixe']) ? $_GET['fixe'] : (!empty($_GET['fix']) ? $_GET['fix'] : false);
 		$is_fix = (int)$is_fix;
 		if ($is_fix !== false) {
 			$getParams['is_fix'] = 0;
@@ -258,6 +258,9 @@ class Comparator extends AbstractWebIntegration {
 		$is_professional = ($this->context->getisPrivate() === 1 || $this->context->getisPrivate() === true || $this->context->getisPrivate() === null) ? 0 : 1;
 		$getParams['is_professional'] = $is_professional;
 		$getParams['session_id'] = $this->context->getSessionID();
+		// partner portal: the logged in partner (and its user / discount code) is sent signed, so that the backend
+		// accepts it as partner override (else it falls back to the partner configured for the domain)
+		$getParams = array_merge($getParams, $this->getSignedTrustedContext());
 		$getParamsStr = json_encode($getParams);
 		$encryptedGetParams = EncryptData::encrypt($getParamsStr, $encryptionKey);
 		return $encryptedGetParams;

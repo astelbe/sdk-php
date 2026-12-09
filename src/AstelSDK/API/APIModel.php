@@ -88,7 +88,7 @@ abstract class APIModel extends Singleton {
 
     $response = null;
 
-    if ($params['nocache']) {
+    if (!empty($params['nocache'])) {
 			$this->disableCache = true;
 		}
     if ($type === self::FIND_TYPE_FIRST) {
