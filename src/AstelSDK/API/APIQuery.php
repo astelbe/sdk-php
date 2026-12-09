@@ -154,7 +154,7 @@ class APIQuery {
 	/**
 	 * Endpoint part of the cache key (#4319), ie 'v2_00_news_article' for v2_00/news/article/123?x=y.
 	 * Lets the backend clear the cache of a single endpoint (CRM > System > partial Redis cache, type SPIP_NEWS:
-	 * astelv1_query_exec_v2_00_news_*) without touching the other API responses.
+	 * astelv1_z_query_exec_v2_00_news_*) without touching the other API responses.
 	 *
 	 * @return string
 	 */
