@@ -64,6 +64,52 @@ return [
     'FR' => "remboursés par Astel",
     'NL' => "terugbetaald door Astel",
   ],
+  // #4310 refreshed product card: how to watch TV, on the play line
+  'short_tv_decoder' => [
+    'FR' => "décodeur",
+    'NL' => "decoder",
+  ],
+  'short_tv_decoder_app' => [
+    'FR' => "décodeur + app",
+    'NL' => "decoder + app",
+  ],
+  'short_tv_app' => [
+    'FR' => "app",
+    'NL' => "app",
+  ],
+  // #4310 "your advantages" block of the product card
+  'advantages_operator_promo' => [
+    'FR' => "<strong>Promo opérateur :</strong>",
+    'NL' => "<strong>Promo operator:</strong>",
+  ],
+  'advantages_monthly' => [
+    'FR' => "-%s/mois à vie",
+    'NL' => "-%s/maand levenslang",
+  ],
+  'advantages_monthly_during' => [
+    'FR' => "-%s/mois pendant %s mois",
+    'NL' => "-%s/maand gedurende %s maanden",
+  ],
+  'advantages_setup_offered' => [
+    'FR' => "installation offerte",
+    'NL' => "gratis installatie",
+  ],
+  'advantages_activation_offered' => [
+    'FR' => "activation offerte",
+    'NL' => "gratis activatie",
+  ],
+  'advantages_setup_reduced' => [
+    'FR' => "-%s sur l'installation",
+    'NL' => "-%s op de installatie",
+  ],
+  'advantages_activation_reduced' => [
+    'FR' => "-%s sur l'activation",
+    'NL' => "-%s op de activatie",
+  ],
+  'advantages_cashback' => [
+    'FR' => "+ <strong>%s remboursés par Astel</strong>",
+    'NL' => "+ <strong>%s terugbetaald door Astel</strong>",
+  ],
   'switch_details'                         => [
     'FR' => "Voir les détails",
     'NL' => "Zie details",
