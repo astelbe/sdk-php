@@ -229,27 +229,24 @@ class Comparator extends AbstractWebIntegration {
 
 	public function getScriptLoadComparatorParameterBar($encryptionKey = null) {
 		$paramsURL = $this->getParamsUrl(null, $encryptionKey);
+		$loadCall = 'getAstelStandaloneParameterBar("comparatorDiv", "' . $this->context->getLanguage() . '", "' . $paramsURL . '");';
 		return '<script>
-			// Make sure script works when navigating back to the page
-			var comparatorBarIsLoaded = false;
-			
-			// Ensure script is loaded even when navigating back to the page
+			' . $loadCall . '
+
+			// Page restored from the back/forward cache: the DOM comes back as the user left it, possibly with the loader
+			// displayed and the form disabled. Reset the state and reload the bar.
+			// Only when event.persisted: pageshow also fires on the first load, which used to load the bar twice (#4423).
 			window.addEventListener("pageshow", function(event) {
-				// FIX: Hide loader and reset state when returning via back/forward
+				if (!event.persisted) {
+					return;
+				}
 				var loader = document.getElementById("ajaxLoader");
 				if (loader) {
 					loader.style.display = "none";
 				}
 				isLoading = false;
-				
-				getAstelStandaloneParameterBar("comparatorDiv", "' . $this->context->getLanguage() . '", "' . $paramsURL . '");
-				comparatorBarIsLoaded = true;
+				' . $loadCall . '
 			});
-
-			// Ensure script is loaded if event pageshow is not supported
-			if (!comparatorBarIsLoaded) {
-				getAstelStandaloneParameterBar("comparatorDiv", "' . $this->context->getLanguage() . '", "' . $paramsURL . '");
-			}
 		</script>';
 	}
 
