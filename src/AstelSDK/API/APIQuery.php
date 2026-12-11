@@ -6,6 +6,7 @@ use CakeUtility\Hash;
 use AstelSDK\AstelContext;
 use AstelSDK\Exception\DataException;
 use AstelSDK\Utils\URL;
+use AstelSDK\Utils\EncryptData;
 
 class APIQuery {
 	protected $lastCallStatus = [];
@@ -140,6 +141,18 @@ class APIQuery {
 		return $this->addHeader($defaultHeaders);
 	}
 	
+	/**
+	 * #4263 Signs the request with the secret shared with the backend (AstelContext::setSigningKey()), if any: the
+	 * backend then knows the call comes from an Astel server (partner portal...) and doesn't apply the partner API
+	 * restrictions. Added after the cache key is computed, as the signature changes at every call.
+	 */
+	protected function addSignatureHeader() {
+		$signature = EncryptData::signApiRequest($this->context->getPartnerToken(), $this->context->getSigningKey());
+		if ($signature !== null) {
+			$this->addHeader(['x-astel-signature: ' . $signature]);
+		}
+	}
+	
 	protected function preInitSetUrl() {
 		$this->lastUrl = 'https://' . $this->apiParticle . $this->context->getEnv() . '.astel.be/' . $this->url . $this->urlParams;
 	}
@@ -155,7 +168,8 @@ class APIQuery {
 		$this->preInitHeaders();
 		$this->preInitSetUrl();
 		if ($this->isCacheActive()) {
-			$paramsForCacheKey = ['lastURL' => $this->lastUrl, 'postParams' => $this->postParams, 'method' => $this->method, 'headers' => $this->headers, 'return_type' => $return_type];
+			// 'signed': a signed call isn't restricted by the backend (#4263), so its result must not be shared with unsigned calls
+			$paramsForCacheKey = ['lastURL' => $this->lastUrl, 'postParams' => $this->postParams, 'method' => $this->method, 'headers' => $this->headers, 'return_type' => $return_type, 'signed' => !empty($this->context->getSigningKey())];
 			$cacheKey = $this->getCacher()->uKey('query_exec', $paramsForCacheKey);
 			$result = $this->getCacher()->get($cacheKey);
 			if (null !== $result && !empty($result)) {
@@ -169,6 +183,7 @@ class APIQuery {
 		}
 		try {
 			$result = new APIResponse();
+			$this->addSignatureHeader();
 			$this->init();
 			
 			if ($this->method === self::HTTP_GET) {
