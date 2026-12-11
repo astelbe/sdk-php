@@ -151,12 +151,37 @@ class APIQuery {
 	 * @throws \AstelSDK\Exception\ValidationErrorException
 	 * @throws \Exception
 	 */
+	/**
+	 * Endpoint part of the cache key (#4319), ie 'v2_00_news_article' for v2_00/news/article/123?x=y.
+	 * Lets the backend clear the cache of a single endpoint (CRM > System > partial Redis cache, type SPIP_NEWS:
+	 * astelv1_z_query_exec_v2_00_news_*) without touching the other API responses.
+	 *
+	 * @return string
+	 */
+	protected function getCacheKeyEndpoint() {
+		$path = strtok((string)$this->url, '?');
+		$segments = [];
+		foreach (explode('/', strtolower($path)) as $segment) {
+			$segment = preg_replace('/[^a-z0-9_]+/', '_', $segment);
+			// ids are not part of the endpoint
+			if ($segment === '' || $segment === '_' || ctype_digit($segment)) {
+				continue;
+			}
+			$segments[] = $segment;
+			if (count($segments) === 3) {
+				break;
+			}
+		}
+
+		return empty($segments) ? 'other' : implode('_', $segments);
+	}
+
 	public function exec($return_type = null) {
 		$this->preInitHeaders();
 		$this->preInitSetUrl();
 		if ($this->isCacheActive()) {
 			$paramsForCacheKey = ['lastURL' => $this->lastUrl, 'postParams' => $this->postParams, 'method' => $this->method, 'headers' => $this->headers, 'return_type' => $return_type];
-			$cacheKey = $this->getCacher()->uKey('query_exec', $paramsForCacheKey);
+			$cacheKey = $this->getCacher()->uKey('query_exec_' . $this->getCacheKeyEndpoint(), $paramsForCacheKey);
 			$result = $this->getCacher()->get($cacheKey);
 			if (null !== $result && !empty($result)) {
 				$responseObject = new APIResponse();
