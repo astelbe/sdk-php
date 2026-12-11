@@ -67,7 +67,7 @@ use CakeUtility\Hash;
               <?= $result['result_summary']['phone_plug_label']['content'] ?> 
               <?php if (!empty($result['result_summary']['phone_plug_label']['modal_id'])) { ?>
                 <span class="cursor-pointer" style="opacity:0.85;">
-                  <i class="fa fa-info-circle ml-1" aria-hidden="true"></i>
+                  <i class="astel-icon astel-icon-info-circle ml-1" aria-hidden="true"></i>
                 </span>
               <?php } ?>
             </div>
@@ -78,7 +78,7 @@ use CakeUtility\Hash;
             foreach ($result['products'] as $key => $item) {
               if ($cpt > 1) { ?>
                 <div class="w-100 text-center mb-1">
-                  <i class="fa fa-plus" style="color:#878787" aria-hidden="true"></i>
+                  <i class="astel-icon astel-icon-plus" style="color:#878787" aria-hidden="true"></i>
                 </div>
               <?php } ?>
               <div class="mb-3 pb-0 rounded" style="background-color: #f5f5f5">
@@ -133,7 +133,7 @@ use CakeUtility\Hash;
               <div class="cursor-pointer modalClick mb-3" data-toggle="modal" data-target="#modalQuality">
                 <?= $result['result_summary']['quality_score']; ?>
                 <span class="cursor-pointer position-absolute">
-                  <i class="fa fa-info pl-2"></i>
+                  <i class="astel-icon astel-icon-info pl-2"></i>
                 </span>
               </div>
             <?php } ?>
@@ -148,7 +148,7 @@ use CakeUtility\Hash;
                 <p class="total-savings modalClick cursor-pointer mb-0" data-toggle="modal" data-target="#modalTotalSavings">
                   <?= $result['result_summary']['products_total_savings'] ?>
                   <span class="position-absolute">
-                    <i class="fa fa-info pl-2"></i>
+                    <i class="astel-icon astel-icon-info pl-2"></i>
                   </span>
                 </p>
               <?php } ?>

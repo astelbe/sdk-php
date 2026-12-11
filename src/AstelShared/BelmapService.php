@@ -332,7 +332,7 @@ class BelmapService extends Singleton  {
         </div>
         <div style="flex: 1;">
           <span id="belmap_' . htmlspecialchars($id) . '_' . $varName . '_status" style="display: inline-block; ">
-            <i class="fa fa-close" style="color:#ce0000d1;"></i>
+            <i class="astel-icon astel-icon-close" style="color:#ce0000d1;"></i>
           </span>
         </div>
       </div>';

@@ -31,7 +31,7 @@ if ($cardRefresh) {
       class="mt-n3 ml-3 py-0 px-3 cursor-pointer position-absolute rounded-sm plugin-hidden-optional-element cashback-amount bg-pink hoverUnderline modalClick "
       data-toggle="modal" data-target="#pluginModalCashback"
       style="color:#fff; top:2px; height:32px; line-height: 32px; right: 0.75rem; font-size: 0.9rem;">
-      <?= $cashback ?> <i class="fa fa-info pl-1" style="font-size:1rem"></i>
+      <?= $cashback ?> <i class="astel-icon astel-icon-info pl-1" style="font-size:1rem"></i>
     </div>
   <?php } ?>
   <div class="px-3 pt-4 pb-2 rounded-15 d-flex h-100 flex-column justify-content-between align-item-end information-box"<?= $cardBrandColor ? ' style="border-top-color: ' . htmlspecialchars($cardBrandColor) . '"' : '' ?>>
@@ -103,10 +103,10 @@ if ($cardRefresh) {
           aria-controls="toggleProductListingDetails__content"
           class="d-block w-100 p-0 text-center text-blue toggleProductListingDetails">
           <span class="showDetails">
-            <?= Translate::get('switch_details'); ?> <i class="fa fa-chevron-down"></i>
+            <?= Translate::get('switch_details'); ?> <i class="astel-icon astel-icon-chevron-down"></i>
           </span>
           <span class="hideDetails d-none">
-            <?= Translate::get('hide_details'); ?> <i class="fa fa-chevron-up"></i>
+            <?= Translate::get('hide_details'); ?> <i class="astel-icon astel-icon-chevron-up"></i>
           </span>
 
         </a>
@@ -135,7 +135,7 @@ if ($cardRefresh) {
             <?= $ratingValue ?>/5 <span class="text-muted">(<?= $ratingCount ?>)</span>
           <?php endif; ?>
           <span class="cursor-pointer position-absolute ml-2">
-            <i class="fa fa-info pl-2"></i>
+            <i class="astel-icon astel-icon-info pl-2"></i>
           </span>
         </div>
       <?php }
@@ -160,7 +160,7 @@ if ($cardRefresh) {
             <?= $result['result_summary']['products_total_savings'] ?>
             <?= $result['products']['total_savings'] ?>
             <span class="position-absolute">
-              <i class="fa fa-info pl-2"></i>
+              <i class="astel-icon astel-icon-info pl-2"></i>
             </span>
           </p>
         <?php } ?>
