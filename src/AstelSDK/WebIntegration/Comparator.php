@@ -8,6 +8,32 @@ use AstelShared\Typeahead;
 
 class Comparator extends AbstractWebIntegration {
 
+	/**
+	 * #4166 Comparator URL params, one format for every language, in this order:
+	 * ?internet=medium&mobile=moderate,heavy&tv=none&landline=none&postal_code=1400&is_student=false&sort=price
+	 * A missing service is 'none', a missing sort is 'quality', a missing is_student is 'false'.
+	 * The previous format (?internet=3&mobile=1&mobile_regular_qt=1&fixe=2&order_type=2...) is still read.
+	 */
+	const URL_USAGES = [
+		'internet' => ['light' => 'SMALL', 'medium' => 'MEDIUM', 'heavy' => 'HEAVY'],
+		'tv' => ['decoder' => 'WITH_DECODER', 'app' => 'FROM_APPLICATION'],
+		'landline' => ['off_peak' => 'MEDIUM', 'anytime' => 'HEAVY', 'international' => 'HEAVYINT'],
+	];
+	// Usage used when the service is chosen without usage (previous format, ie. ?tv=1)
+	const URL_DEFAULT_USAGES = ['internet' => 'medium', 'tv' => 'decoder', 'landline' => 'off_peak'];
+	// URL param => comparator play (is_<play>, <play>_usage)
+	const URL_PLAYS = ['internet' => 'internet', 'tv' => 'tv', 'landline' => 'fix'];
+	const URL_MOBILE_USAGES = [
+		'light' => 'mobile_small_qt',
+		'moderate' => 'mobile_regular_qt',
+		'heavy' => 'mobile_heavy_qt',
+		'intensive' => 'mobile_heavy_int_qt',
+	];
+	const URL_MOBILE_MAX = 10;
+	const URL_SORTS = ['price' => 0, 'quality' => 1, 'best_value' => 2, 'activation_speed' => 3, 'discount' => 4];
+	const URL_DEFAULT_SORT = 'quality';
+	const URL_NONE = 'none';
+
 	public function getCSSList($allRequired = true) {
 		$cssList = [];
 
@@ -112,6 +138,11 @@ class Comparator extends AbstractWebIntegration {
 	public function getComparatorParamsFromGET() {
 		global $_GET;
 
+		if (self::isURLFormat($_GET)) {
+			return self::getComparatorParamsFromURLParams($_GET);
+		}
+
+		// Previous format, still read for the existing links (articles, e-mails, bookmarks)
 		$getParams = [];
 
 		$defaultGET = [
@@ -239,6 +270,127 @@ class Comparator extends AbstractWebIntegration {
 		}
 
 		return $getParams;
+	}
+
+	/**
+	 * #4166 Are these GET params in the current URL format (?internet=medium&landline=none&sort=price...)?
+	 * The previous format uses numbers (?internet=3&mobile=1&fixe=2&order_type=2...)
+	 *
+	 * @param array $get
+	 *
+	 * @return bool
+	 */
+	public static function isURLFormat($get) {
+		if (!is_array($get)) {
+			return false;
+		}
+		if (isset($get['landline']) || isset($get['sort'])) {
+			return true;
+		}
+		foreach (['internet', 'tv', 'mobile'] as $param) {
+			if (isset($get[$param]) && is_string($get[$param]) && $get[$param] !== '' && !is_numeric($get[$param])) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * #4166 Convert comparator URL params (current format) into the params understood by the comparator
+	 * (is_internet, internet_usage, mobile_*_qt, order_type, postal_code, is_student...).
+	 * Unknown values are ignored, a missing service is not compared.
+	 *
+	 * @param array $get
+	 *
+	 * @return array
+	 */
+	public static function getComparatorParamsFromURLParams($get) {
+		$params = [];
+		foreach (self::URL_PLAYS as $param => $play) {
+			$value = self::getURLValue($get, $param);
+			$params['is_' . $play] = 0;
+			if (isset(self::URL_USAGES[$param][$value])) {
+				$params['is_' . $play] = 1;
+				$params[$play . '_usage'] = self::URL_USAGES[$param][$value];
+			}
+		}
+
+		// Mobile: one usage per GSM (?mobile=moderate,moderate,heavy), at most URL_MOBILE_MAX GSM
+		$params['is_mobile'] = 0;
+		$quantities = array_fill_keys(array_values(self::URL_MOBILE_USAGES), 0);
+		$count = 0;
+		foreach (explode(',', self::getURLValue($get, 'mobile')) as $usage) {
+			$usage = trim($usage);
+			if (isset(self::URL_MOBILE_USAGES[$usage]) && $count < self::URL_MOBILE_MAX) {
+				$quantities[self::URL_MOBILE_USAGES[$usage]]++;
+				$count++;
+			}
+		}
+		if ($count > 0) {
+			$params['is_mobile'] = 1;
+			$params = array_merge($params, $quantities);
+		}
+
+		$sort = self::getURLValue($get, 'sort');
+		$params['order_type'] = self::URL_SORTS[isset(self::URL_SORTS[$sort]) ? $sort : self::URL_DEFAULT_SORT];
+
+		$postalCode = str_replace(' ', '', self::getURLValue($get, 'postal_code'));
+		if (strlen($postalCode) === 4 && ctype_digit($postalCode)) {
+			$params['postal_code'] = $postalCode;
+		}
+
+		$params['is_student'] = in_array(self::getURLValue($get, 'is_student'), ['true', '1', 'on'], true) ? 1 : 0;
+
+		return $params;
+	}
+
+	/**
+	 * #4166 URL params of a comparison, in the current format and in the expected order.
+	 *
+	 * @param array $params Comparator params (is_internet, internet_usage, is_mobile, mobile_*_qt, order_type, is_student...)
+	 * @param string|null $postalCode Postal code (ie. 1400), not the postal code id
+	 *
+	 * @return array ['internet' => 'medium', 'mobile' => 'moderate,heavy', 'tv' => 'none', 'landline' => 'none', 'postal_code' => '1400', 'is_student' => 'false', 'sort' => 'quality']
+	 */
+	public static function getURLParams($params, $postalCode = null) {
+		$get = [];
+		foreach (['internet', 'mobile', 'tv', 'landline'] as $param) {
+			$get[$param] = self::URL_NONE;
+			if ($param === 'mobile') {
+				if (!empty($params['is_mobile'])) {
+					$mobiles = [];
+					foreach (self::URL_MOBILE_USAGES as $usage => $qtKey) {
+						$qt = isset($params[$qtKey]) ? (int)$params[$qtKey] : 0;
+						for ($i = 0; $i < $qt && count($mobiles) < self::URL_MOBILE_MAX; $i++) {
+							$mobiles[] = $usage;
+						}
+					}
+					if (!empty($mobiles)) {
+						$get['mobile'] = implode(',', $mobiles);
+					}
+				}
+				continue;
+			}
+			$play = self::URL_PLAYS[$param];
+			if (!empty($params['is_' . $play])) {
+				$usage = isset($params[$play . '_usage']) ? array_search($params[$play . '_usage'], self::URL_USAGES[$param], true) : false;
+				$get[$param] = $usage !== false ? $usage : self::URL_DEFAULT_USAGES[$param];
+			}
+		}
+		if (!empty($postalCode)) {
+			$get['postal_code'] = (string)$postalCode;
+		}
+		$isStudent = isset($params['is_student']) ? strtoupper((string)$params['is_student']) : '';
+		$get['is_student'] = in_array($isStudent, ['1', 'ON', 'TRUE'], true) ? 'true' : 'false';
+		$sort = isset($params['order_type']) ? array_search((int)$params['order_type'], self::URL_SORTS, true) : false;
+		$get['sort'] = $sort !== false ? $sort : self::URL_DEFAULT_SORT;
+
+		return $get;
+	}
+
+	private static function getURLValue($get, $param) {
+		return isset($get[$param]) && is_string($get[$param]) ? strtolower(trim($get[$param])) : '';
 	}
 
 	/**
