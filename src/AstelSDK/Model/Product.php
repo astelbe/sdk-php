@@ -444,7 +444,7 @@ class Product extends SDKModel {
 	 * return mixed (bool) false if empty | (array) tags
 	 */
 	public function getTags($tag_group_id, $product) {
-		$tags = false;
+		$tags = [];
 		$product_tags = Hash::get($product, 'tag', null);
 		if (is_array($product_tags)) {
 			foreach ($product_tags as $tag) {
@@ -453,7 +453,8 @@ class Product extends SDKModel {
 				}
 			}
 		}
-		return $tags;
+		// Keep the documented contract: false when no tag
+		return empty($tags) ? false : $tags;
 	}
 
 

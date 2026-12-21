@@ -7,6 +7,8 @@ use AstelSDK\AstelContext;
 use AstelSDK\Exception\DataException;
 use AstelSDK\Utils\URL;
 
+// Properties are set on the fly; read as a comment by PHP 7.4 (dynamic properties deprecated since PHP 8.2).
+#[\AllowDynamicProperties]
 class APIQuery {
 	protected $lastCallStatus = [];
 	protected $apiParticle = 'api';
@@ -216,7 +218,7 @@ class APIQuery {
 	 * @return bool|mixed
 	 * @throws DataException
 	 */
-	public function exec_process($return_type, ApiResponse $result) {
+	public function exec_process($return_type, APIResponse $result) {
 		$output = curl_exec($this->ch);
 		
 		$header_size = curl_getinfo($this->ch, CURLINFO_HEADER_SIZE);
@@ -236,13 +238,13 @@ class APIQuery {
 				$curl_errno . '): ' . $curl_error, 500);
 		} else {
 			if ($http_status !== 200 && $http_status !== 204 && $http_status !== 400) {
-				$result->setResultSuccessLevel(ApiResponse::RESULT_FAILURE);
+				$result->setResultSuccessLevel(APIResponse::RESULT_FAILURE);
 				$result->setResultDataRaw($body);
 				
 				return $result;
 			} else {
 				if ($http_status === 204) {
-					$result->setResultSuccessLevel(ApiResponse::RESULT_SUCESS);
+					$result->setResultSuccessLevel(APIResponse::RESULT_SUCESS);
 					$result->setResultDataArray([]);
 					
 					return $result;
@@ -250,9 +252,9 @@ class APIQuery {
 					$this->lastReturnedData = $body;
 					
 					if ($http_status === 400) {
-						$result->setResultSuccessLevel(ApiResponse::RESULT_VALIDATION_ERROR);
+						$result->setResultSuccessLevel(APIResponse::RESULT_VALIDATION_ERROR);
 					} else {
-						$result->setResultSuccessLevel(ApiResponse::RESULT_SUCESS);
+						$result->setResultSuccessLevel(APIResponse::RESULT_SUCESS);
 					}
 					if ($return_type === self::RETURN_CONTENT) {
 						// Return directly the content

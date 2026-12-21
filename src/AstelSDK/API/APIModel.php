@@ -16,6 +16,8 @@ use AstelSDK\Utils\HALOperations;
  *
  * @package AstelSDK
  */
+// Properties are set on the fly by the models; read as a comment by PHP 7.4.
+#[\AllowDynamicProperties]
 abstract class APIModel extends Singleton {
 
   protected $context;
@@ -304,7 +306,7 @@ abstract class APIModel extends Singleton {
     return false;
   }
 
-  public function transformIdToReturnedArray(array $array = [], $idName) {
+  public function transformIdToReturnedArray(array $array, $idName) {
     $out = [];
     foreach ($array as $a) {
       $out[Hash::get($a, $idName)] = $a;

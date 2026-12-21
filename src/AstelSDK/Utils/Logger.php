@@ -10,7 +10,7 @@ class Logger {
 	protected $context = null;
 	protected $is_writable = false;
 	
-	public function __construct($path = '', $context) {
+	public function __construct($path, $context) {
 		if ($path !== '') {
 			$this->logFile = new File($path . '/astel_sdk.log', true);
 			$this->is_writable = true;
