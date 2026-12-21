@@ -131,7 +131,7 @@ class Security {
 			$type = 'sha256';
 		}
 		
-		if ($type === 'sha256' && function_exists('mhash')) {
+		if ($type === 'sha256' && function_exists('mhash') && \PHP_VERSION_ID < 80100) { // mhash() deprecated since PHP 8.1, hash() gives the same result
 			return bin2hex(mhash(MHASH_SHA256, $string));
 		}
 		
@@ -259,8 +259,12 @@ class Security {
 	 * @param string $operation Operation to perform, encrypt or decrypt
 	 *
 	 * @return string Encrypted/Decrypted string
+	 * @deprecated Uses mcrypt, removed from PHP since 7.2 (#4494). Not used by the SDK. Use AstelSDK\Utils\EncryptData.
 	 */
 	public static function rijndael($text, $key, $operation) {
+		if (!function_exists('mcrypt_encrypt')) {
+			throw new \RuntimeException('CakeUtility\\Security::rijndael() needs ext-mcrypt, removed from PHP since 7.2. Use AstelSDK\\Utils\\EncryptData (openssl).');
+		}
 		if (empty($key)) {
 			trigger_error(__d('cake_dev', 'You cannot use an empty key for %s', 'Security::rijndael()'), E_USER_WARNING);
 			
@@ -363,8 +367,12 @@ class Security {
 	 *
 	 * @return string Encrypted data.
 	 * @throws CakeException On invalid data or key.
+	 * @deprecated Uses mcrypt, removed from PHP since 7.2 (#4494). Not used by the SDK. Use AstelSDK\Utils\EncryptData.
 	 */
 	public static function encrypt($plain, $key, $hmacSalt = null) {
+		if (!function_exists('mcrypt_encrypt')) {
+			throw new \RuntimeException('CakeUtility\\Security::encrypt() needs ext-mcrypt, removed from PHP since 7.2. Use AstelSDK\\Utils\\EncryptData (openssl).');
+		}
 		static::_checkKey($key, 'encrypt()');
 		
 		if ($hmacSalt === null) {
@@ -409,8 +417,12 @@ class Security {
 	 *
 	 * @return string Decrypted data. Any trailing null bytes will be removed.
 	 * @throws CakeException On invalid data or key.
+	 * @deprecated Uses mcrypt, removed from PHP since 7.2 (#4494). Not used by the SDK. Use AstelSDK\Utils\EncryptData.
 	 */
 	public static function decrypt($cipher, $key, $hmacSalt = null) {
+		if (!function_exists('mcrypt_encrypt')) {
+			throw new \RuntimeException('CakeUtility\\Security::decrypt() needs ext-mcrypt, removed from PHP since 7.2. Use AstelSDK\\Utils\\EncryptData (openssl).');
+		}
 		static::_checkKey($key, 'decrypt()');
 		if (empty($cipher)) {
 			throw new CakeException(__d('cake_dev', 'The data to decrypt cannot be empty.'));

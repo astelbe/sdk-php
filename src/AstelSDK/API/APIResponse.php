@@ -27,6 +27,7 @@ class APIResponse implements \Iterator, \JsonSerializable {
 	 */
 	private $resultSuccessLevel = self::RESULT_FAILURE;
 	
+	#[\ReturnTypeWillChange]
 	public function jsonSerialize() {
 		return [
 			'resultData' => $this->resultData,
@@ -45,22 +46,27 @@ class APIResponse implements \Iterator, \JsonSerializable {
 		}
 	}
 	
+	#[\ReturnTypeWillChange]
 	public function rewind() {
 		$this->position = 0;
 	}
 	
+	#[\ReturnTypeWillChange]
 	public function current() {
 		return $this->resultData[$this->position];
 	}
 	
+	#[\ReturnTypeWillChange]
 	public function key() {
 		return $this->position;
 	}
 	
+	#[\ReturnTypeWillChange]
 	public function next() {
 		++$this->position;
 	}
 	
+	#[\ReturnTypeWillChange]
 	public function valid() {
 		return isset($this->resultData[$this->position]) && !empty($this->resultData[$this->position]);
 	}

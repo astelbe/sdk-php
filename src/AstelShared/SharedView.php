@@ -170,7 +170,7 @@ class SharedView extends Singleton {
   }
 
 
-  public function renderStar($quality_score) {
+  public static function renderStar($quality_score) {
 
     $html = '<div class="d-inline">';
 
@@ -262,7 +262,7 @@ class SharedView extends Singleton {
         'details'     => '<span class="fs100 fw700 text-darkblue pr-1">' . Translate::get('fix') . '</span> ' . self::translatePlayDescription('play_description.fix.included_minutes_calls', $product),
         'details_short' => '<span class="fw700 text-darkblue pr-1">' . Translate::get('fix') . '</span> ' . self::translatePlayDescription('play_description.fix.included_minutes_calls', $product),
         'description_short' => Hash::get($product, 'play_description.fix.price_description.' . $this->language),
-        'details_clean' => Translate::get('fix') . ': ' . strip_tags(implode(', ', self::translatePlayDescription('play_description.fix.included_minutes_calls', $product))),
+        'details_clean' => Translate::get('fix') . ': ' . strip_tags(implode(', ', (array)self::translatePlayDescription('play_description.fix.included_minutes_calls', $product))),
         'description' => Hash::get($product, 'play_description.fix.price_description.' . $this->language),
         'label'       => self::getPlayIconLight('fix', 26),
       ];
@@ -516,6 +516,7 @@ class SharedView extends Singleton {
    * (duplicated in AstelBusinessHelper.php)
    */
   static function getBrandColorBg($brandHexColor) {
+    $brandHexColor = (string)$brandHexColor;
     $bgColorR = hexdec(substr($brandHexColor, 0, 2));
     $bgColorG = hexdec(substr($brandHexColor, 2, 2));
     $bgColorB = hexdec(substr($brandHexColor, 4, 2));
@@ -948,7 +949,7 @@ class SharedView extends Singleton {
    *
    * For cashback, product must be passed with 'commission' embedded, as value comes from partner info
    */
-  public function calculateSavings($product) {
+  public static function calculateSavings($product) {
 
     // Config default price period if promo are unlimited - we calculate promo savings only for a restricted period
     $discounted_price_period_in_month = 12;
@@ -978,7 +979,7 @@ class SharedView extends Singleton {
    * @param array $products An array containing product data, where each product can have multiple tags.
    * @return array An associative array where the keys are product IDs and the values are arrays of tags.
    */
-  private function getPlugTag($products = []) {
+  private static function getPlugTag($products = []) {
     // Initialize an empty array to store tags by product ID
     $tags = [];
 
@@ -1007,7 +1008,7 @@ class SharedView extends Singleton {
    * @param string $modalKey A unique key for the modal dialog.
    * @return string|null The generated HTML content or null if the block is empty.
    */
-  public function displayPlugList($products, $modalKey) {
+  public static function displayPlugList($products, $modalKey) {
     $language = AstelContext::getInstance()->getLanguage();
 
     // Retrieve plug tags from the block
@@ -1171,8 +1172,8 @@ class SharedView extends Singleton {
     $partnerName = is_array($callCenterOpen) ? ($callCenterOpen['partner_name'] ?? $operatorName) : $operatorName;
 
     $dataAttrs  = 'data-card-id="' . htmlspecialchars($productCardId) . '" ';
-    $dataAttrs .= 'data-operator-name="' . htmlspecialchars($operatorName) . '" ';
-    $dataAttrs .= 'data-partner-name="' . htmlspecialchars($partnerName) . '" ';
+    $dataAttrs .= 'data-operator-name="' . htmlspecialchars(is_scalar($operatorName) ? (string)$operatorName : '') . '" ';
+    $dataAttrs .= 'data-partner-name="' . htmlspecialchars(is_scalar($partnerName) ? (string)$partnerName : '') . '" ';
     $dataAttrs .= 'data-language="' . htmlspecialchars($language) . '" ';
     $dataAttrs .= 'data-product-name="' . htmlspecialchars($productName) . '" ';
     $dataAttrs .= 'data-product-url="' . htmlspecialchars($productUrl) . '" ';
@@ -1205,6 +1206,10 @@ class SharedView extends Singleton {
    * @return string HTML for the complete modal with form
    */
   public function renderCallMeModal($callCenterOpen = null, $recaptchaSiteKey = '') {
+    // Shared modal: operator and product are filled in by JS when a button opens it
+    $operatorName = '';
+    $productName = '';
+    $productUrl = '';
     $language = AstelContext::getInstance()->getLanguage();
     $timeslotsActive = is_array($callCenterOpen) ? ($callCenterOpen['timeslots_active'][$language] ?? true) : true;
     if (!$timeslotsActive) {
@@ -1214,13 +1219,13 @@ class SharedView extends Singleton {
     $modalId = 'modalCallMeShared';
     $elementIdPrefix = 'callme_shared';
     $partnerName = is_array($callCenterOpen) ? ($callCenterOpen['partner_name'] ?? $operatorName) : $operatorName;
-    $operatorText = !empty($partnerName) ? ' ' . htmlspecialchars($partnerName) : '';
+    $operatorText = (!empty($partnerName) && is_scalar($partnerName)) ? ' ' . htmlspecialchars((string)$partnerName) : '';
 
     $openingHours  = is_array($callCenterOpen) ? ($callCenterOpen['call_center_opening_hours'][$language] ?? null) : null;
     $textToDisplay = is_array($callCenterOpen) ? ($callCenterOpen['text_to_display'][$language] ?? null) : null;
 
     $html = '<style>@media (max-width: 359px) { #' . htmlspecialchars($modalId) . ' .gender-options { flex-direction: column; } #' . htmlspecialchars($modalId) . ' .gender-options .form-check { margin-right: 0 !important; } }</style>';
-    $html .= '<div class="modal fade" id="' . htmlspecialchars($modalId) . '" tabindex="-1" role="dialog" aria-labelledby="' . htmlspecialchars($modalId) . '_label" aria-hidden="true" data-language="' . htmlspecialchars($language) . '" data-operator-name="' . htmlspecialchars($operatorName) . '" data-partner-name="' . htmlspecialchars($partnerName) . '" data-recaptcha-site-key="' . htmlspecialchars($recaptchaSiteKey) . '">';
+    $html .= '<div class="modal fade" id="' . htmlspecialchars($modalId) . '" tabindex="-1" role="dialog" aria-labelledby="' . htmlspecialchars($modalId) . '_label" aria-hidden="true" data-language="' . htmlspecialchars($language) . '" data-operator-name="' . htmlspecialchars(is_scalar($operatorName) ? (string)$operatorName : '') . '" data-partner-name="' . htmlspecialchars(is_scalar($partnerName) ? (string)$partnerName : '') . '" data-recaptcha-site-key="' . htmlspecialchars($recaptchaSiteKey) . '">';
     $html .= '  <div class="modal-dialog modal-dialog-centered modal-md" role="document">';
     $html .= '    <div class="modal-content">';
     $html .= '      <div class="modal-header">';
@@ -1374,8 +1379,8 @@ class SharedView extends Singleton {
     $html .= '          <button type="button" class="astel-btn"'
       . ' onclick="callMeHandleSubmit(this)"'
       . ' data-language="' . htmlspecialchars($language) . '"'
-      . ' data-operator-name="' . htmlspecialchars($operatorName) . '"'
-      . ' data-partner-name="' . htmlspecialchars($partnerName) . '"'
+      . ' data-operator-name="' . htmlspecialchars(is_scalar($operatorName) ? (string)$operatorName : '') . '"'
+      . ' data-partner-name="' . htmlspecialchars(is_scalar($partnerName) ? (string)$partnerName : '') . '"'
       . ' data-success-msg="' . htmlspecialchars(Translate::get('call_me_success')) . '"'
       . ' data-error-msg="' . htmlspecialchars(Translate::get('call_me_error')) . '"'
       . ' data-blacklisted-msg="' . htmlspecialchars(Translate::get('call_me_blacklisted')) . '"'

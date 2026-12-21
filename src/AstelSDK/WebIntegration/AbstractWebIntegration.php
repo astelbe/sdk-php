@@ -7,6 +7,8 @@ use AstelSDK\EmulatedSession;
 use AstelSDK\Utils\Singleton;
 use AstelSDK\Utils\EncryptData;
 
+// Properties are set on the fly; read as a comment by PHP 7.4 (dynamic properties deprecated since PHP 8.2).
+#[\AllowDynamicProperties]
 abstract class AbstractWebIntegration extends Singleton {
 
 	public function __construct() {
