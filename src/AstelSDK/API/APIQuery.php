@@ -130,6 +130,9 @@ class APIQuery {
 		// Empty string = send Accept-Encoding with every encoding this curl supports (gzip, deflate...):
 		// API Gateway then compresses the JSON (~80-90% less data transfer) and curl decodes it transparently.
 		curl_setopt($this->ch, CURLOPT_ENCODING, '');
+		// curl sends no User-Agent by default: the AWS WAF rule NoUserAgent_HEADER (AWSManagedRulesCommonRuleSet) would
+		// block these server-side calls once in Block, e.g. display/orderConfirmation on order{env}.astel.be (#4448).
+		curl_setopt($this->ch, CURLOPT_USERAGENT, 'AstelSDK-PHP (+https://www.astel.be)');
 		curl_setopt($this->ch, CURLOPT_URL, $this->lastUrl);
 	}
 	
